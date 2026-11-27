@@ -1,0 +1,118 @@
+/* Black Friday Deal Finder — Style A "Deal Hunter": a dense list / feed, not a
+   card grid. Polished for 2026: soft pastel thumbnails, pill controls, a red
+   Black Friday badge, clean system type. Every control works without any
+   network request: the deals live in data.js, the rest is this file. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body { background: #fff; color: #111111; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { color: #0b5ed7; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+
+/* Slim top bar: dark, Black Friday as a red pill badge. */
+.topbar { background: #111111; color: #fff; padding: 9px 16px; font-size: 13px; }
+.topbar .wrap { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+.topbar .bf-badge { background: #d92d20; color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .5px; border-radius: 999px; padding: 3px 10px; }
+.topbar .sub { color: #d4d4d8; }
+.topbar .stats-line { color: #a1a1aa; }
+.topbar .stats-line b { color: #fff; }
+header { border-bottom: 1px solid #f0f0f0; padding: 14px 16px 12px; }
+header .wrap { max-width: 980px; margin: 0 auto; }
+h1 { margin: 0; font-size: 22px; letter-spacing: -.5px; font-weight: 800; }
+h1 .bf { color: #d92d20; }
+.searchrow { position: relative; margin-top: 12px; }
+.searchrow .mag { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 15px; color: #a1a1aa; pointer-events: none; }
+.searchrow input[type="search"] { width: 100%; padding: 12px 16px 12px 40px; border: none; border-radius: 999px; background: #f4f4f5; font-size: 14px; color: #111111; }
+.searchrow input[type="search"]::placeholder { color: #a1a1aa; }
+.searchrow input[type="search"]:focus { outline: none; background: #fff; box-shadow: 0 0 0 2px #111111; }
+.stats { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: #71717a; flex-wrap: wrap; }
+.stats b { color: #111111; }
+
+/* Filter strip: pill chips + pill dropdowns. */
+.filters { max-width: 980px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #f0f0f0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid #e4e4e7; background: #fff; color: #111111; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 13px; transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+.chip:hover { border-color: #a1a1aa; }
+.chip:active { transform: scale(.97); }
+.chip[aria-pressed="true"] { background: #111111; color: #fff; border-color: #111111; }
+
+/* ---- Custom dropdown (Dropdown Menu) — replaces the native <select>, whose
+   Android popup is the OS grey radio dialog and cannot be styled.
+   Same Dialog / Modal as the deal detail page: centered card + title + X.
+   No mobile bottom sheet. Close by backdrop, X, or Escape. ---- */
+.dd { position: relative; }
+.dd-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid #e4e4e7; border-radius: 999px; background: #fff; font-size: 13px; cursor: pointer; color: #111111; transition: border-color .15s ease; }
+.dd-btn:hover { border-color: #a1a1aa; }
+.dd-btn .chev { color: #71717a; font-size: 11px; transition: transform .2s ease; }
+.dd[data-open="true"] .dd-btn .chev { transform: rotate(180deg); }
+.dd-btn:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+.dd-panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100vw - 32px)); max-height: min(70vh, 520px); background: #fff; border-radius: 16px; z-index: 60; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,.22); }
+.dd[data-open="true"] .dd-panel { display: flex; animation: dd-in .18s cubic-bezier(.22,1,.36,1) both; }
+@keyframes dd-in { from { opacity: 0; transform: translate(-50%, -50%) scale(.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+.dd-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 16px 8px; flex: none; }
+.dd-title { font-size: 16px; font-weight: 700; }
+.dd-x { border: 1px solid #e4e4e7; background: #fff; border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 16px; line-height: 1; flex: none; color: #111111; }
+.dd-opts { padding: 4px 12px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.dd-opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; background: none; border: none; border-radius: 10px; font-size: 15px; text-align: left; cursor: pointer; color: #111111; }
+.dd-opt:hover { background: #f4f4f5; }
+.dd-opt[aria-selected="true"] { font-weight: 700; }
+.dd-opt .tick { color: #0a7d2c; font-weight: 800; visibility: hidden; flex: none; }
+.dd-opt[aria-selected="true"] .tick { visibility: visible; }
+.dd-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 55; display: none; }
+.dd-backdrop.open { display: block; }
+
+/* ---- The list: rows, not cards. ---- */
+main { max-width: 980px; margin: 0 auto; padding: 0 16px 40px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; gap: 12px; padding: 14px 4px; border-bottom: 1px solid #f0f0f0; cursor: pointer; align-items: flex-start; text-align: left; width: 100%; background: none; border-left: none; border-right: none; border-top: none; font: inherit; }
+.row:hover { background: #fafafa; }
+.row:active { background: #f4f4f5; }
+.thumb { flex: none; width: 60px; height: 60px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; border: 1px solid rgba(0,0,0,.05); }
+.row .body { flex: 1; min-width: 0; }
+.row h2 { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; color: #111111; }
+.row h2 .new { color: #0a7d2c; font-size: 11px; font-weight: 700; border: 1px solid #0a7d2c; border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+.row .byline { font-size: 12px; color: #71717a; margin-top: 4px; }
+.row .byline b { color: #3f3f46; }
+.row .price-line { margin-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.row .sale { color: #0a7d2c; font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+.row .was { color: #a1a1aa; text-decoration: line-through; font-size: 13px; }
+.row .off { background: #d92d20; color: #fff; font-weight: 700; font-size: 12px; border-radius: 999px; padding: 2px 8px; }
+/* The honest verdict: is it really a deal? Shown on every row. */
+.row .signal { font-size: 11px; font-weight: 700; color: #0a7d2c; border: 1px solid #0a7d2c; border-radius: 999px; padding: 1px 8px; }
+.row .signal.strong { color: #52525b; border-color: #a1a1aa; }
+.row .votes { flex: none; text-align: right; font-size: 12px; color: #71717a; min-width: 64px; }
+.row .votes b { display: block; color: #111111; font-size: 15px; }
+.empty { padding: 28px 16px; text-align: center; color: #71717a; }
+.sources { margin-top: 18px; font-size: 12px; color: #71717a; line-height: 1.6; }
+.sources a { color: #71717a; }
+
+/* ---- Detail panel (Dialog). One element, reused for every deal; every open
+   resets its scroll to the top. Never jump-scroll to a highlighted row — it caused the shared
+   scroll bug on the stats site. ---- */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 50; }
+.overlay.open { display: block; }
+.panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px)); max-height: min(80vh, 640px); background: #fff; border-radius: 16px; z-index: 51; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,.22); }
+.panel.open { display: flex; }
+.panel .p-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 18px 0; }
+.panel .p-head h2 { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 700; }
+.panel .p-close { border: 1px solid #e4e4e7; background: #fff; border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 16px; line-height: 1; flex: none; }
+.panel .p-body { padding: 12px 18px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.panel .p-price { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 10px; flex-wrap: wrap; }
+.panel .p-price .sale { color: #0a7d2c; font-size: 28px; font-weight: 800; }
+.panel .p-price .was { color: #a1a1aa; text-decoration: line-through; font-size: 16px; }
+.panel .verdict { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 12px; margin: 4px 0 8px; font-size: 14px; }
+.panel .verdict b { color: #0a7d2c; }
+.panel .verdict.strong { background: #f4f4f5; border-color: #e4e4e7; }
+.panel .verdict.strong b { color: #3f3f46; }
+.panel table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.panel th, .panel td { text-align: left; padding: 7px 0; border-bottom: 1px solid #f4f4f5; vertical-align: top; }
+.panel th { color: #71717a; font-weight: 500; width: 110px; padding-right: 12px; }
+.panel .btn { display: inline-block; background: #0a7d2c; color: #fff; font-weight: 700; text-decoration: none; border-radius: 999px; padding: 12px 20px; margin-top: 10px; }
+.panel .code { display: inline-block; background: #fffbeb; border: 1px dashed #d97706; color: #92400e; font-weight: 700; border-radius: 8px; padding: 6px 10px; margin-top: 10px; margin-left: 8px; font-size: 13px; }
+.panel .src { font-size: 12px; color: #71717a; margin-top: 12px; line-height: 1.6; }
+
+@media (max-width: 560px) {
+  .thumb { width: 52px; height: 52px; font-size: 22px; border-radius: 12px; }
+  .row .votes { min-width: 52px; }
+  h1 { font-size: 20px; }
+}
